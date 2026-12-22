@@ -468,6 +468,35 @@
           <div class="oh-notes" id="ohNotes"></div>
         </div>
 
+        <div class="card" id="sajuDeepCard" style="margin-top:14px">
+          <div class="result-top">
+            <div class="result-meta">
+              <span class="arc-tag">SAJU INSIGHT</span>
+              <span class="orient" id="yinyangBadge">음양 균형</span>
+            </div>
+            <span class="trust-pill">간이 만세력 리딩</span>
+          </div>
+          <div class="energy-box" style="margin-top:12px">
+            <div class="box-head">
+              <span class="box-title">음양 기운 비율</span>
+              <span class="box-sub" id="yinyangSub"></span>
+            </div>
+            <div class="e-track" style="height:8px"><div class="e-fill" id="yinyangBar" style="width:50%;background:linear-gradient(90deg,var(--gold-bright),var(--key))"></div></div>
+          </div>
+          <div class="themes-all" id="sajuDomains" style="margin-top:12px"></div>
+          <div class="note-block" style="margin-top:12px">
+            <h4>✨ 나를 살리는 개운(開運) 팁</h4>
+            <p id="sajuLucky"></p>
+          </div>
+          <div class="result-actions">
+            <button class="btn ghost" id="copySajuBtn" type="button">사주 결과 복사</button>
+          </div>
+          <div class="result-trust-foot">
+            <span>🔒 생년월일·시간 미저장 · 브라우저 안에서만 계산</span>
+            <span id="sajuYearLabel">2027 정미년</span>
+          </div>
+        </div>
+
         <p class="disclaimer">이 계산은 양력 날짜와 절입 시각을 간단히 추정하는 '간이 양력 기준'이에요. 음력 생일, 서머타임, 절입 경계 시각(예: 매월 4일 전후), 23시 이후 출생의 일주 처리에는 차이가 있을 수 있어요. 정밀 만세력 기반의 상세 풀이는 정식 서비스에서 제공할 예정이에요.</p>
       </div>
     </section>
@@ -1257,6 +1286,65 @@ var TAROT_ART = {
       html += '<p class="oh-note"><b>오행이 고르게</b> 다섯 기운이 같은 수로 균형을 이루고 있어요.</p>';
     }
     $('#ohNotes').innerHTML = html;
+
+    // 종합 풀이: 음양 비율 + 4대 영역 + 개운 팁
+    var yang = 0, yin = 0;
+    stems.forEach(function(s){ if(s % 2 === 0) yang++; else yin++; });
+    branches.forEach(function(b){ if(b % 2 === 0) yang++; else yin++; });
+    var yangPct = Math.round(yang / (yang + yin) * 100);
+    $('#yinyangSub').textContent = '양 ' + yang + ' (' + yangPct + '%) · 음 ' + yin + ' (' + (100 - yangPct) + '%)';
+    $('#yinyangBar').style.width = yangPct + '%';
+    $('#yinyangBadge').textContent = yang > yin ? '양 기운 우세' : (yin > yang ? '음 기운 우세' : '음양 조화');
+
+    var EL_DOMAIN = [
+      { job:'기획·교육·창작처럼 새 판을 열고 성장시키는 일에 강점이 있어요.', love:'상대의 가능성을 믿고 키워 주는 따뜻한 지지자형이에요.', health:'목·어깨 긴장과 눈 피로를 자주 풀어 주면 컨디션이 살아나요.', lucky:'초록·청록색, 동쪽, 산책·식물 가꾸기·아침 스트레칭' },
+      { job:'표현력·리더십·마케팅처럼 주목받고 분위기를 이끄는 일에 강해요.', love:'솔직하고 다정해 마음을 숨기지 않는 열정형이에요.', health:'수면 리듬과 수분 보충으로 과열된 에너지를 식혀 주세요.', lucky:'코랄·버건디·따뜻한 주황, 남쪽, 햇볕 쬐기·음악 감상' },
+      { job:'운영·관리·부동산·상담처럼 신뢰를 쌓아 오래 가는 일에 잘 맞아요.', love:'묵직하고 한결같아 상대에게 큰 안정감을 주는 타입이에요.', health:'식사 시간을 규칙적으로 지키고 복부 보온에 신경 써 주세요.', lucky:'베이지·황토·골드, 중앙·남서쪽, 따뜻한 차·정리 정돈' },
+      { job:'분석·재무·기술·전문직처럼 기준을 세우고 완성도를 높이는 일에 강해요.', love:'신중하지만 한 번 믿으면 끝까지 지키는 단단한 연애관이에요.', health:'호흡기·피부 건조를 예방하고 가벼운 유산소로 순환을 열어 주세요.', lucky:'화이트·실버·아이보리, 서쪽, 심호흡·미니멀한 책상' },
+      { job:'연구·IT·기획·유통처럼 흐름을 읽고 유연하게 연결하는 일에 강해요.', love:'섬세하고 공감력이 높아 말하지 않은 마음도 잘 헤아려요.', health:'체온 유지와 하체 순환(족욕·걷기)을 챙기면 회복이 빨라요.', lucky:'네이비·블랙·딥블루, 북쪽, 반신욕·충분한 수면·독서' }
+    ];
+    var mainEl = ds.el;
+    var lackEl = weak.length < 5 ? weak[0] : (mainEl + 2) % 5;
+    var STEM_2027 = [
+      '2027 정미년엔 쌓아 온 기획과 아이디어를 바깥으로 표현하고 수익으로 연결해 보기 좋은 흐름이에요.',
+      '2027 정미년엔 실력을 다듬어 다음 무대를 준비하는 해라, 무리한 확장보다 완성도 높이는 선택이 유리해요.',
+      '2027 정미년엔 존재감이 살아나는 해로, 주변 협력자와 역할을 나누면 시너지가 크게 납니다.',
+      '2027 정미년엔 내 방식대로 주도권을 잡기 쉬워지며, 속도 조절과 컨디션 관리가 열쇠가 됩니다.',
+      '2027 정미년엔 문서·계약·배움 운이 받쳐 주어, 꾸준한 기록과 정리가 신뢰와 성과로 이어져요.',
+      '2027 정미년엔 기초 체력과 생활 기반을 탄탄히 다지면서 작은 수익 파이프라인을 늘리기 좋아요.',
+      '2027 정미년엔 변화와 조율의 해라, 유연한 판단과 확실한 기준이 커리어 도약의 발판이 됩니다.',
+      '2027 정미년엔 내실을 다듬고 전문성을 인정받는 흐름으로, 선택과 집중이 빛을 발해요.',
+      '2027 정미년엔 새로운 인연과 기회가 열리니, 재정 계획과 우선순위를 미리 잡아 두면 든든해요.',
+      '2027 정미년엔 흐름을 읽는 감각이 살아나며, 감정적 결정보다 데이터 기반 선택이 잘 맞습니다.'
+    ];
+    var domHTML = ''
+      + '<div class="t-card active" style="cursor:default"><strong>💼 직업 · 재물</strong><span>' + esc(EL_DOMAIN[mainEl].job) + '</span></div>'
+      + '<div class="t-card" style="cursor:default"><strong>💞 연애 · 대인</strong><span>' + esc(EL_DOMAIN[mainEl].love) + '</span></div>'
+      + '<div class="t-card" style="cursor:default"><strong>🌿 건강 · 컨디션</strong><span>' + esc(EL_DOMAIN[lackEl].health) + '</span></div>'
+      + '<div class="t-card" style="cursor:default"><strong>✨ 2027 흐름 힌트</strong><span>' + esc(STEM_2027[p.day.stem]) + '</span></div>';
+    $('#sajuDomains').innerHTML = domHTML;
+    $('#sajuLucky').textContent = '부족하거나 보완하면 좋은 ' + ELS[lackEl].ko + '(' + ELS[lackEl].h + ') 기운을 채워 보세요 — 추천: ' + EL_DOMAIN[lackEl].lucky + '.';
+
+    var csBtn = $('#copySajuBtn');
+    if(csBtn){
+      csBtn.onclick = function(){
+        var summary = '[오투운세 · 사주·오행 체험] ' + dateLine + '\n'
+          + '일간: ' + ds.h + ' ' + ds.r + ' (' + ds.trait + ')\n'
+          + '음양: 양 ' + yang + ' · 음 ' + yin + '\n'
+          + '강한 오행: ' + strong.map(function(i){ return ELS[i].ko; }).join('·') + ' / 보완 오행: ' + ELS[lackEl].ko + '\n'
+          + '직업·재물: ' + EL_DOMAIN[mainEl].job + '\n'
+          + '2027 힌트: ' + STEM_2027[p.day.stem] + '\n'
+          + '개운 팁: ' + EL_DOMAIN[lackEl].lucky + '\n'
+          + 'https://o2kwon.github.io/o2-saju-tarot/';
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(summary).then(function(){
+            csBtn.textContent = '복사 완료 ✓';
+            window.setTimeout(function(){ csBtn.textContent = '사주 결과 복사'; }, 1800);
+          });
+        }
+      };
+    }
+
     $('#sajuResult').hidden = false;
   }
 
